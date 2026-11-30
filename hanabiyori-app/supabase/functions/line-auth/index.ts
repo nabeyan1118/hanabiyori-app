@@ -49,7 +49,7 @@ Deno.serve(async (request: Request) => {
         return data.properties.hashed_token;
       },
     },
-    lineChannelId: Deno.env.get('LINE_CHANNEL_ID'), now: Date.now,
+    lineChannelIds: [Deno.env.get('LINE_CHANNEL_ID'), Deno.env.get('LINE_MINIAPP_CHANNEL_ID')].filter(Boolean), now: Date.now,
     requireUserId: async (_client: unknown, event: { headers: Record<string, string> }) => {
       const match = /^Bearer\s+(\S+)$/i.exec(event.headers.authorization || '');
       if (!match) throw Object.assign(new Error('Unauthorized'), { statusCode: 401 });

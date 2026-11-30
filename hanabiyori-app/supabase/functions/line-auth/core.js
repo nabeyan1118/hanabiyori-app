@@ -1,4 +1,4 @@
-export async function handler(event, { client, requireUserId, fetch, lineChannelId, now, authAdmin }) {
+export async function handler(event, { client, requireUserId, fetch, lineChannelIds, now, authAdmin }) {
   const json = (statusCode, value, extraHeaders = {}) => ({ statusCode, headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store', ...extraHeaders }, body: JSON.stringify(value) });
   if (event.httpMethod !== 'POST') return json(405, { error: 'Method not allowed' }, { Allow: 'POST' });
   let body;
@@ -6,11 +6,19 @@ export async function handler(event, { client, requireUserId, fetch, lineChannel
   if (!body || !['status', 'link', 'enter'].includes(body.action) || typeof body.idToken !== 'string' || !body.idToken.trim()) return json(400, { error: 'Invalid input' });
   try {
     const userId = body.action === 'link' ? await requireUserId(client, event) : null;
-    if (!lineChannelId) throw new Error('Configuration unavailable');
-    const response = await fetch('https://api.line.me/oauth2/v2.1/verify', { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: new URLSearchParams({ id_token: body.idToken, client_id: lineChannelId }) });
-    if (!response.ok) return json(401, { error: 'Invalid token' });
-    const verified = await response.json();
-    if (typeof verified.sub !== 'string' || !verified.sub || typeof verified.exp !== 'number' || verified.exp <= now() / 1000) return json(401, { error: 'Invalid token' });
+    if (!Array.isArray(lineChannelIds) || !lineChannelIds.length) throw new Error('Configuration unavailable');
+    let verified = null;
+    for (const lineChannelId of lineChannelIds) {
+      try {
+        const response = await fetch('https://api.line.me/oauth2/v2.1/verify', { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: new URLSearchParams({ id_token: body.idToken, client_id: lineChannelId }) });
+        if (!response.ok) continue;
+        const candidate = await response.json();
+        if (typeof candidate?.sub !== 'string' || !candidate.sub || typeof candidate.exp !== 'number' || candidate.exp <= now() / 1000) continue;
+        verified = candidate;
+        break;
+      } catch { /* Try the next channel. */ }
+    }
+    if (!verified) return json(401, { error: 'Invalid token' });
     const ip = Object.entries(event.headers || {}).find(([name]) => name.toLowerCase() === 'x-nf-client-connection-ip')?.[1] || 'unknown';
     const since = new Date(now() - 3600000).toISOString();
     const { error: logError } = await client.from('line_auth_log').insert({ line_user_id: verified.sub, ip });
