@@ -26,12 +26,42 @@ export async function handler(event, { client, authAdmin, channelSecret, verifyS
       const email = `${lineUserId}@line.hanafuda-biyori.local`;
       let userId = await authAdmin.findUserIdByEmail(email);
       if (!userId) userId = (await authAdmin.createUser(email)).id;
-      const { error: insertError } = await client.from('members').insert({ id: userId, line_user_id: lineUserId });
-      if (insertError?.code === '23505') {
-        const { data: current, error } = await client.from('members').select('id').eq('line_user_id', lineUserId).maybeSingle();
+      const findByLine = async () => {
+        const { data, error } = await client.from('members').select('id').eq('line_user_id', lineUserId).maybeSingle();
         if (error) throw error;
-        if (!current) throw insertError;
-      } else if (insertError) throw insertError;
+        return data;
+      };
+      const findById = async () => {
+        const { data, error } = await client.from('members').select('id, line_user_id').eq('id', userId).maybeSingle();
+        if (error) throw error;
+        return data;
+      };
+      const attach = async (member) => {
+        if (member.line_user_id === lineUserId) return member;
+        if (member.line_user_id !== null) throw new Error('Member LINE ID mismatch');
+        const { data, error } = await client.from('members').update({ line_user_id: lineUserId }).eq('id', userId).is('line_user_id', null).select('id').maybeSingle();
+        if (error) throw error;
+        if (data) return data;
+        const current = await findByLine();
+        if (!current) throw new Error('Member LINE ID update conflict');
+        return current;
+      };
+      let current = await findById();
+      let created = false;
+      if (current) {
+        current = await attach(current);
+      } else {
+        const { error: insertError } = await client.from('members').insert({ id: userId, line_user_id: lineUserId });
+        if (insertError?.code === '23505') {
+          current = await findByLine();
+          if (!current) {
+            current = await findById();
+            if (!current) throw insertError;
+            current = await attach(current);
+          }
+        } else if (insertError) throw insertError;
+        else created = true;
+      }
     }
     return json(200, { ok: true });
   } catch (error) {
