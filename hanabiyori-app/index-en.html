@@ -1,0 +1,504 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#071008">
+  <meta name="description" content="Explore your day with a free daily three-card hanafuda reading.">
+  <title>Hanafuda Biyori</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+JP:wght@400;500;600;700&family=Zen+Old+Mincho:wght@400;600&display=swap" rel="stylesheet">
+  <style>
+    :root{
+      --kinari:#f8e2be;--sumi:#142018;
+      --bg:#071008;--bg2:#0c190e;--panel:#101f13;--panel2:#142718;
+      --ink:#e7eadc;--muted:#a9b4a2;--green:#82ba80;--deep:#4c7951;
+      --gold:#c6aa58;--gold2:#8d7535;--line:rgba(190,209,176,.17);
+      --shadow:0 24px 70px rgba(0,0,0,.42);--radius:22px;
+    }
+    *{box-sizing:border-box}
+    html{scroll-behavior:smooth;background:var(--bg)}
+    body{margin:0;min-height:100vh;color:var(--ink);font-family:"Noto Serif JP",serif;background:
+      radial-gradient(circle at 12% 0%,rgba(85,139,88,.16),transparent 31rem),
+      radial-gradient(circle at 92% 16%,rgba(197,169,86,.08),transparent 25rem),
+      linear-gradient(150deg,#050b06 0%,var(--bg) 42%,#0a160b 100%);overflow-x:hidden}
+    body:before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.26;background-image:
+      repeating-linear-gradient(95deg,transparent 0 7px,rgba(255,255,255,.012) 8px 9px),
+      repeating-linear-gradient(2deg,transparent 0 13px,rgba(255,255,255,.01) 14px 15px)}
+    button{font:inherit;color:inherit}
+    button:focus-visible{outline:2px solid var(--gold);outline-offset:4px}
+    .skip{position:fixed;left:1rem;top:-5rem;z-index:20;background:#fff;color:#111;padding:.6rem 1rem;border-radius:6px}.skip:focus{top:1rem}
+    .shell{width:min(100% - 32px,760px);margin:auto;position:relative;padding:22px 0 70px}
+    header{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-bottom:38px}
+    .brand{display:flex;align-items:center;gap:12px}.crest{width:34px;height:34px;border:1px solid rgba(198,170,88,.65);border-radius:50%;display:grid;place-items:center;color:var(--gold);font-family:"Zen Old Mincho";box-shadow:inset 0 0 0 4px rgba(198,170,88,.04)}
+    .brand-name{font-family:"Zen Old Mincho";letter-spacing:.22em;font-size:1rem}.brand-sub{display:block;margin-top:3px;color:var(--muted);font-size:.58rem;letter-spacing:.15em}
+    .sound{border:1px solid var(--line);background:rgba(12,25,14,.64);border-radius:999px;padding:9px 12px;font-size:.75rem;color:var(--muted);cursor:pointer}
+    .hero{text-align:center;padding:22px 4px 42px}.eyebrow{color:var(--gold);font-size:.68rem;letter-spacing:.28em;margin:0 0 15px}.hero h1{font-family:"Zen Old Mincho";font-weight:400;font-size:clamp(2rem,8vw,3.55rem);line-height:1.35;letter-spacing:.08em;margin:0}.hero h1 span{display:block}.lead{max-width:31rem;margin:20px auto 0;color:var(--muted);line-height:2;font-size:.9rem}.date{display:inline-flex;align-items:center;gap:9px;margin-top:22px;padding:8px 14px;border-block:1px solid rgba(198,170,88,.24);font-size:.72rem;color:#c8cfbd;letter-spacing:.11em}
+    .reflection{display:none;background:linear-gradient(135deg,rgba(18,36,21,.9),rgba(10,22,12,.9));border:1px solid var(--line);border-radius:18px;padding:19px 20px;margin:0 auto 22px;box-shadow:var(--shadow)}
+    .reflection.show{display:block}.reflection small{color:var(--gold);letter-spacing:.16em}.reflection p{margin:8px 0 13px;line-height:1.75}.reflection-actions{display:flex;gap:8px;flex-wrap:wrap}.reflection-actions button{background:transparent;border:1px solid var(--line);border-radius:999px;padding:8px 13px;font-size:.72rem;cursor:pointer}.reflection-actions button:hover{border-color:var(--green)}
+    .stage{position:relative;background:linear-gradient(160deg,rgba(16,31,19,.94),rgba(7,16,8,.94));border:1px solid var(--line);border-radius:var(--radius);padding:30px clamp(16px,5vw,38px) 28px;box-shadow:var(--shadow);overflow:hidden}
+    .stage:after{content:"";position:absolute;inset:9px;border:1px solid rgba(198,170,88,.08);border-radius:16px;pointer-events:none}
+    .stage-head{text-align:center;position:relative;z-index:1}.kicker{color:var(--green);font-size:.68rem;letter-spacing:.24em}.stage h2{font-family:"Zen Old Mincho";font-weight:400;font-size:1.25rem;letter-spacing:.1em;margin:9px 0 7px}.stage-copy{color:var(--muted);font-size:.76rem;line-height:1.8;margin:0}
+    .cards{display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(9px,3vw,18px);margin:30px auto 26px;max-width:540px;position:relative;z-index:1}
+    .reveal-glow{position:absolute;inset:15% 0;z-index:3;pointer-events:none;background:linear-gradient(100deg,transparent 35%,rgba(248,226,190,.12) 48%,rgba(198,170,88,.24) 50%,transparent 64%);animation:reveal-glow 1.3s ease-out both}
+    @keyframes reveal-glow{0%{opacity:0;transform:translateX(-35%)}20%{opacity:1}100%{opacity:0;transform:translateX(35%)}}
+    @media(prefers-reduced-motion:reduce){.reveal-glow{visibility:hidden}}
+    .slot{text-align:center;min-width:0}.slot-label{font-size:clamp(.57rem,2vw,.7rem);letter-spacing:.06em;color:#c3cab9;margin-bottom:9px;white-space:nowrap}.card{width:100%;aspect-ratio:92/124;position:relative;perspective:900px;filter:drop-shadow(0 9px 11px rgba(0,0,0,.3))}.card-inner{position:absolute;inset:0;transform-style:preserve-3d;transition:transform .72s cubic-bezier(.22,.74,.18,1)}.card.revealed .card-inner{transform:rotateY(180deg)}.face{position:absolute;inset:0;backface-visibility:hidden;border-radius:7px;overflow:hidden}.front img{display:block;width:100%;height:100%;object-fit:contain}.front{transform:rotateY(180deg);background:#101810}.back{display:grid;place-items:center;background:linear-gradient(145deg,#112818,#07120b);border:2px solid #b39143;box-shadow:inset 0 0 0 4px #0b170d,inset 0 0 0 5px rgba(198,170,88,.5)}.back:before{content:"✦";display:grid;place-items:center;width:45%;aspect-ratio:1;border:1px solid rgba(198,170,88,.55);border-radius:50%;font-family:"Zen Old Mincho";font-size:clamp(1rem,5vw,1.65rem);color:#bda251;background:rgba(198,170,88,.04)}
+    .draw-wrap{text-align:center;position:relative;z-index:2}.draw{border:1px solid #c5a955;border-radius:999px;background:linear-gradient(180deg,#b99b44,#8b6e28);color:#081009;padding:14px 30px;min-width:220px;font-weight:700;letter-spacing:.1em;cursor:pointer;box-shadow:0 9px 25px rgba(0,0,0,.35),inset 0 1px rgba(255,255,255,.28);transition:.25s}.draw:hover{transform:translateY(-2px);filter:brightness(1.08)}.draw:disabled{cursor:default;transform:none;filter:saturate(.65);opacity:.72}.once{display:block;margin-top:11px;color:#71806f;font-size:.65rem}
+    .result{display:none;margin-top:24px}.result.show{display:block;animation:rise .65s ease both}.weather{text-align:center;padding:27px 20px 23px;background:radial-gradient(circle at 50% 0%,rgba(198,170,88,.1),transparent 70%);border-bottom:1px solid var(--line)}.weather-label{font-size:.64rem;color:var(--gold);letter-spacing:.25em}.weather h2{font-family:"Zen Old Mincho";font-size:clamp(1.8rem,7vw,2.7rem);font-weight:400;letter-spacing:.12em;margin:9px 0 12px}.weather p{max-width:34rem;margin:auto;color:#c1c9bb;font-size:.85rem;line-height:1.95}
+    .readings{display:grid;gap:12px;margin:18px 0}.reading{background:rgba(15,30,18,.82);border:1px solid var(--line);border-radius:16px;padding:18px 19px}.reading-head{display:flex;align-items:baseline;gap:10px;margin-bottom:8px}.reading-index{color:var(--gold);font-family:"Zen Old Mincho"}.reading-role{font-size:.76rem;letter-spacing:.13em}.reading-card{margin-left:auto;color:var(--green);font-size:.69rem}.reading p{margin:0;color:#bcc5b7;line-height:1.9;font-size:.79rem}
+    .action-box{position:relative;margin-top:14px;padding:25px 22px 23px;border-radius:18px;background:linear-gradient(135deg,rgba(38,63,39,.8),rgba(17,34,21,.92));border:1px solid rgba(130,186,128,.32)}.action-box small{color:#9cc49a;letter-spacing:.2em}.action-box h3{font-family:"Zen Old Mincho";font-weight:400;font-size:1.22rem;margin:10px 0 8px}.action-box p{margin:0;color:#d1d7ca;line-height:1.9;font-size:.83rem}
+    .note{margin:20px auto 0;text-align:center;color:#788575;font-size:.67rem;line-height:1.8}.again{display:block;margin:20px auto 0;border:0;border-bottom:1px solid rgba(198,170,88,.4);background:none;color:#aeb8a9;padding:5px;cursor:pointer;font-size:.7rem}.toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,16px);opacity:0;background:#e5e8dd;color:#0b140c;border-radius:999px;padding:10px 17px;font-size:.72rem;transition:.3s;z-index:30;pointer-events:none}.toast.show{transform:translate(-50%,0);opacity:1}
+    footer{text-align:center;padding-top:38px;color:#60705f;font-size:.63rem;line-height:1.9}.footer-brand{font-family:"Zen Old Mincho";letter-spacing:.18em;color:#859383;margin-bottom:5px}
+
+    /* 改訂版デザイン補記（2026-11-06） */
+    header{margin-bottom:16px;flex-wrap:wrap}
+    .brand{min-width:0}.brand-sub{font-size:11px;margin-top:0}
+    .hero{padding:0 0 22px}.key-visual{display:block;width:100%;height:min(38vh,340px);max-height:55vh;object-fit:cover;object-position:50% 42%;margin-bottom:16px;border-radius:16px}
+    /* PHASE-KVFIX: PC幅では縦看板として全体表示 */
+    @media (min-width: 768px){
+      .key-visual{height:min(56vh,640px);width:auto;margin-inline:auto;}
+    }
+    .hero h1{font-size:clamp(1.1rem,4.5vw,1.9rem);letter-spacing:.04em}
+    .eyebrow{margin-bottom:10px}.lead{margin-top:10px;font-size:.8rem;line-height:1.8}.date{margin-top:12px;border-color:var(--month-accent);color:var(--month-accent)}
+    .reading,.reflection{background:var(--kinari);color:var(--sumi);border-color:rgba(20,32,24,.25)}
+    .reading p,.reading-index,.reading-card,.reflection small{color:var(--sumi)}
+    .reflection-actions button{border-color:rgba(20,32,24,.4)}
+    .stage-head:before{content:"";position:absolute;inset:-28px -12px 0;background:url('assets/kin-un.webp') center top / min(100%,460px) 90px no-repeat;opacity:.28;pointer-events:none;z-index:-1}
+    .sound,.again,.reflection-actions button{min-width:44px;min-height:44px}
+    .slot-label{font-size:11px;white-space:normal}.once,footer,.note,.weather-label,.kicker,.eyebrow,.reading-card{font-size:max(11px,.69rem)}
+    .reading-head{min-width:0}.reading-card{overflow-wrap:anywhere}
+    .oni-note{margin-top:10px!important}
+    @keyframes rise{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+    @media(max-width:480px){.shell{width:min(100% - 22px,760px);padding-top:15px}.hero{padding-top:18px}.stage{padding-inline:12px}.cards{gap:7px}.slot-label{letter-spacing:0}.reading-head{flex-wrap:wrap}.reading-card{width:100%;margin-left:25px}.sound .sound-text{display:none}}
+    @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.card-inner,.draw,.toast{transition:none}.result.show{animation:none}}
+  </style>
+<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png">
+<link rel="icon" type="image/png" sizes="512x512" href="/icon-512.png">
+</head>
+<body>
+  <a class="skip" href="#drawStage">Skip to reading</a>
+  <main class="shell">
+    <header>
+      <div class="brand"><span class="crest">✦</span><span class="brand-sub">HANAFUDA BIYORI</span></div>
+      <button class="sound" id="soundBtn" type="button" aria-pressed="true"><span aria-hidden="true" id="soundIcon">♪</span> <span class="sound-text" id="soundText">Sound on</span></button>
+    </header>
+
+    <section class="hero" aria-labelledby="heroTitle">
+      <img class="key-visual" src="assets/key-visual.webp" width="1024" height="1536" alt="Hanafuda Biyori sign surrounded by golden clouds and seasonal flowers">
+      <p class="eyebrow">A FREE DAILY THREE-CARD READING</p>
+      <h1 id="heroTitle">What kind of day awaits?</h1>
+      <p class="lead">A moment of reflection can help you choose whether to move forward, find balance, or rest.<br>These hanafuda cards offer guidance for today, not a fixed future.</p>
+      <div class="date" id="todayLabel" aria-label="Today's date"></div>
+      <!-- PHASE-AUDIOFIX2 再生ボタン ここから -->
+      <style>
+        #playBgmBtn{background:var(--kinari);color:var(--sumi);border:1px solid var(--gold);margin-top:16px;min-height:44px;padding:9px 18px;font-size:.85rem}
+      </style>
+      <button type="button" id="playBgmBtn" class="sound" aria-pressed="false">♪ Play Kaiun Hz</button>
+      <!-- PHASE-AUDIOFIX2 再生ボタン ここまで -->
+    </section>
+
+    <section class="reflection" id="reflection" aria-label="Yesterday's reflection">
+      <small>FROM YESTERDAY TO TODAY</small>
+      <p id="reflectionText"></p>
+      <div class="reflection-actions">
+        <button type="button" data-reflect="できた">Yes</button>
+        <button type="button" data-reflect="少しだけ">A little</button>
+        <button type="button" data-reflect="まだ">Not yet</button>
+      </div>
+    </section>
+
+    <section class="stage" id="drawStage" aria-labelledby="drawTitle">
+      <div class="stage-head">
+        <span class="kicker">TODAY'S THREE-CARD READING</span>
+        <h2 id="drawTitle">Hold a question in your heart</h2>
+        <p class="stage-copy">Take a breath before turning the cards; there is no need to rush an answer.</p>
+      </div>
+      <div class="cards" id="cards" aria-live="polite">
+        <div class="slot"><div class="slot-label">Today's outlook</div><div class="card" id="card0"><div class="card-inner"><div class="face back"></div><div class="face front"></div></div></div></div>
+        <div class="slot"><div class="slot-label">Where you are now</div><div class="card" id="card1"><div class="card-inner"><div class="face back"></div><div class="face front"></div></div></div></div>
+        <div class="slot"><div class="slot-label">Today's step</div><div class="card" id="card2"><div class="card-inner"><div class="face back"></div><div class="face front"></div></div></div></div>
+      </div>
+      <div class="draw-wrap">
+        <button class="draw" id="drawBtn" type="button">Turn today's cards</button>
+        <span class="once">Your three cards stay the same throughout the day</span>
+      </div>
+    </section>
+
+    <section class="result" id="result" aria-labelledby="weatherTitle">
+      <div class="weather">
+        <span class="weather-label">TODAY'S OUTLOOK</span>
+        <h2 id="weatherTitle"></h2>
+        <p id="weatherMessage"></p>
+      </div>
+      <div class="readings" id="readings"></div>
+      <div class="action-box">
+        <small>Today's step</small>
+        <h3 id="actionTitle"></h3>
+        <p id="actionText"></p>
+      </div>
+      <p class="note">The cards do not determine your future.<br>Enjoy them as small clues to help you choose your own path today.</p>
+      <button class="again" id="againBtn" type="button">See the cards again</button>
+    </section>
+
+    <footer><div class="footer-brand">Hanafuda Biyori</div>Reflect on your day and choose your path.</footer>
+  </main>
+  <div class="toast" id="toast" role="status"></div>
+
+  <script src="measure.js"></script>
+  <script>
+  (()=>{
+    'use strict';
+    const CARDS=[
+      [1,'光','Pine and Crane','Month 1','#0e2010','#b0d8a0','木','A higher view; a bond that lasts'],[1,'短冊','Pine Red Poetry Ribbon','Month 1','#0e2010','#f0a0a0','木','A sign that words will reach someone'],[1,'カス','Pine Plain 1','Month 1','#0e2010','#7ab07a','木','Steady, patient effort'],[1,'カス','Pine Plain 2','Month 1','#0e2010','#6aa06a','木','Strength nurtured through persistence'],
+      [2,'種','Plum and Bush Warbler','Month 2','#1a0812','#f4a8b8','木','News heard after a wait'],[2,'短冊','Plum Red Poetry Ribbon','Month 2','#1a0812','#f09090','木','Expressing sincere feelings'],[2,'カス','Plum Plain 1','Month 2','#1a0812','#d898a8','木','A small discovery'],[2,'カス','Plum Plain 2','Month 2','#1a0812','#c88898','木','New growth out of sight'],
+      [3,'光','Cherry Blossom and Curtain','Month 3','#200a14','#f8c8d8','木','Stepping forward; celebrating a milestone'],[3,'短冊','Cherry Blossom Red Poetry Ribbon','Month 3','#200a14','#f098b0','木','Savoring a fleeting brilliance'],[3,'カス','Cherry Blossom Plain 1','Month 3','#200a14','#e0a8b8','木','Beauty in change'],[3,'カス','Cherry Blossom Plain 2','Month 3','#200a14','#d098a8','木','Moving with the current'],
+      [4,'種','Wisteria and Cuckoo','Month 4','#180e28','#c8b8f0','木','A signal from afar'],[4,'短冊','Wisteria Ribbon','Month 4','#180e28','#b8a8e0','木','Words with flexibility'],[4,'カス','Wisteria Plain 1','Month 4','#180e28','#a898d0','木','Maintaining balance by letting go'],[4,'カス','Wisteria Plain 2','Month 4','#180e28','#9888c0','木','A quiet change'],
+      [5,'種','Iris and Bridge','Month 5','#0e1e08','#a0d898','火','The resolve to cross a threshold'],[5,'短冊','Iris Ribbon','Month 5','#0e1e08','#88c880','火','Putting resolve into words'],[5,'カス','Iris Plain 1','Month 5','#0e1e08','#78b870','火','Letting go of the unnecessary'],[5,'カス','Iris Plain 2','Month 5','#0e1e08','#68a860','火','Checking your footing'],
+      [6,'種','Peony and Butterflies','Month 6','#200412','#f8b0d0','火','Opening up through transformation'],[6,'短冊','Peony Blue Ribbon','Month 6','#200412','#98b8e8','火','Setting boundaries with grace'],[6,'カス','Peony Plain 1','Month 6','#200412','#e098b8','火','A little abundance'],[6,'カス','Peony Plain 2','Month 6','#200412','#d088a8','火','Treating yourself with care'],
+      [7,'種','Bush Clover and Boar','Month 7','#201408','#e8c078','土','Momentum beyond hesitation'],[7,'短冊','Bush Clover Ribbon','Month 7','#201408','#d8b068','土','Words that announce change'],[7,'カス','Bush Clover Plain 1','Month 7','#201408','#c8a058','土','Accepting change'],[7,'カス','Bush Clover Plain 2','Month 7','#201408','#b89048','土','Moving forward without haste'],
+      [8,'光','Pampas Grass and Moon','Month 8','#0a1020','#c8d0f0','金','Seeing broadly in stillness'],[8,'種','Pampas Grass and Geese','Month 8','#0a1020','#a8b8e0','金','Setting out with a new perspective'],[8,'カス','Pampas Grass Plain 1','Month 8','#0a1020','#7888c0','金','Wisdom born from open space'],[8,'カス','Pampas Grass Plain 2','Month 8','#0a1020','#6878b0','金','Returning to your natural self'],
+      [9,'種','Chrysanthemum and Sake Cup','Month 9','#1e1804','#f0e898','金','Savoring what has accumulated'],[9,'短冊','Chrysanthemum Blue Ribbon','Month 9','#1e1804','#98c898','金','Straightforward words'],[9,'カス','Chrysanthemum Plain 1','Month 9','#1e1804','#d0c878','金','Everyday sincerity'],[9,'カス','Chrysanthemum Plain 2','Month 9','#1e1804','#c0b868','金','Ripening in its own time'],
+      [10,'種','Maple and Deer','Month 10','#1e0a04','#f0a868','金','Listening closely to subtle signs'],[10,'短冊','Maple Blue Ribbon','Month 10','#1e0a04','#88c088','金','Words that welcome the harvest'],[10,'カス','Maple Plain 1','Month 10','#1e0a04','#e09058','金','Enjoying the colors of change'],[10,'カス','Maple Plain 2','Month 10','#1e0a04','#d08048','金','Calm and maturity'],
+      [11,'光','Willow and Ono no Michikaze','Month 11','#041610','#98e0b0','水','Insight gained through repetition'],[11,'種','Willow and Swallow','Month 11','#041610','#78c890','水','Moving lightly'],[11,'短冊','Willow Ribbon','Month 11','#041610','#58b070','水','Speaking gently'],[11,'カス','Willow and Lightning (Oni Card)','Month 11','#041610','#389850','水','Taking shelter and finding balance'],
+      [12,'光','Paulownia and Phoenix','Month 12','#100818','#c8b8e8','水','An ending and a new beginning'],[12,'カス','Paulownia Plain 1','Month 12','#100818','#a898d0','水','Finishing in order to prepare'],[12,'カス','Paulownia Plain 2','Month 12','#100818','#9888c0','水','Making a quiet transition'],[12,'カス','Paulownia Plain 3','Month 12','#100818','#8878b0','水','Preparing out of sight']
+    ].map((v,i)=>({id:i,month:v[0],rank:v[1],name:v[2],mj:v[3],cl:v[4],ac:v[5],el:v[6],desc:v[7]}));
+
+    // Fixed CARDS id map (month/rank verified against the adopted-art table).
+    // Replace a null with its image path when that kasu card arrives.
+    const CARD_ART=Object.freeze({
+      0: 'assets/cards/card-00.jpg',
+      1: 'assets/cards/card-01.jpg',
+      2: 'assets/cards/card-02.jpg',
+      3: 'assets/cards/card-03.jpg',
+      4: 'assets/cards/card-04.jpg',
+      5: 'assets/cards/card-05.jpg',
+      6: 'assets/cards/card-06.jpg',
+      7: 'assets/cards/card-07.jpg',
+      8: 'assets/cards/card-08.jpg',
+      9: 'assets/cards/card-09.jpg',
+      10: 'assets/cards/card-10.jpg',
+      11: 'assets/cards/card-11.jpg',
+      12: 'assets/cards/card-12.jpg',
+      13: 'assets/cards/card-13.jpg',
+      14: 'assets/cards/card-14.jpg',
+      15: 'assets/cards/card-15.jpg',
+      16: 'assets/cards/card-16.jpg',
+      17: 'assets/cards/card-17.jpg',
+      18: 'assets/cards/card-18.jpg',
+      19: 'assets/cards/card-19.jpg',
+      20: 'assets/cards/card-20.jpg',
+      21: 'assets/cards/card-21.jpg',
+      22: 'assets/cards/card-22.jpg',
+      23: 'assets/cards/card-23.jpg',
+      24: 'assets/cards/card-24.jpg',
+      25: 'assets/cards/card-25.jpg',
+      26: 'assets/cards/card-26.jpg',
+      27: 'assets/cards/card-27.jpg',
+      28: 'assets/cards/card-28.jpg',
+      29: 'assets/cards/card-29.jpg',
+      30: 'assets/cards/card-30.jpg',
+      31: 'assets/cards/card-31.jpg',
+      32: 'assets/cards/card-32.jpg',
+      33: 'assets/cards/card-33.jpg',
+      34: 'assets/cards/card-34.jpg',
+      35: 'assets/cards/card-35.jpg',
+      36: 'assets/cards/card-36.jpg',
+      37: 'assets/cards/card-37.jpg',
+      38: 'assets/cards/card-38.jpg',
+      39: 'assets/cards/card-39.jpg',
+      40: 'assets/cards/card-40.jpg',
+      41: 'assets/cards/card-41.jpg',
+      42: 'assets/cards/card-42.jpg',
+      43: 'assets/cards/card-43.jpg',
+      44: 'assets/cards/card-44.jpg',
+      45: 'assets/cards/card-45.jpg',
+      46: 'assets/cards/card-46.jpg',
+      47: 'assets/cards/card-47.jpg',
+    });
+
+    const ROLES=[
+      {name:"Today's outlook",lead:'The background of your day suggests ',tails:['. Observe the current before resisting it.','. There is no need to rush to a conclusion.','. Keep this in mind as you make decisions today.']},
+      {name:'Where you are now',lead:'For you right now, there is ',tails:['. Do not overlook the strengths you already have.','. Bringing mind and body into the same rhythm may help you see clearly.','. Pay attention to how things feel right now.']},
+      {name:"Today's step",lead:'For your next step, consider ',tails:['. Give shape to one small thing.','. A step within your reach is enough.','. Even if you do not finish today, starting can set things in motion.']}
+    ];
+    const ACTIONS={
+      木:['begin something on your mind for just five minutes','make a little space on your desk or in your schedule','write one line about something you want to nurture'],
+      火:['send a brief message you have been meaning to share','warm up before attending to your most important task','set a tentative deadline for a decision'],
+      土:['put one thing in order around you','choose one thing not to do today','slowly enjoy something warm'],
+      金:['let go of one thing you no longer use','narrow your decision to three considerations','put one vague plan into words'],
+      水:['leave ten minutes of space between plans','take three breaths somewhere quiet before deciding','write one private line about how you feel']
+    };
+    const WEATHER={
+      '追い風':{title:'A Favorable Wind',msg:'A day when things become clearer as you move. Take a small step instead of waiting until everything is perfect.'},
+      '凪の日':{title:'A Calm Day',msg:'Things can settle without great movement. Treat what you have with care, even if progress feels subtle.'},
+      '雨宿り':{title:'Shelter from the Rain',msg:'A day to find balance within rather than seek answers outside. Rest is a meaningful choice, too.'},
+      '切替日和':{title:'A Day of Transition',msg:'You are between an old current and a new one. Try choosing one thing anew, without changing everything.'},
+      '仕込み日和':{title:'A Day to Prepare',msg:'Things are growing out of sight. Rather than rushing results, make one preparation that will help you tomorrow.'}
+    };
+    const STORAGE='hanabiyori.free.v2';
+    const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+    const BUILD_ID='20261120-01';
+    const state={sound:true,today:keyFor(new Date()),draw:null,revealing:false};
+
+    function keyFor(d){return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-')}
+    function previousKey(){const d=new Date();d.setDate(d.getDate()-1);return keyFor(d)}
+    function data(){try{return JSON.parse(localStorage.getItem(STORAGE))||{}}catch(e){return{}}}
+    function save(v){try{localStorage.setItem(STORAGE,JSON.stringify(v))}catch(e){audioError('save',e)}}
+    function drawRandom(){return crypto.getRandomValues(new Uint32Array(1))[0]/2**32}
+    function randomDraw(){
+      const pool=[...CARDS];
+      for(let i=pool.length-1;i>0;i--){const j=Math.floor(drawRandom()*(i+1));[pool[i],pool[j]]=[pool[j],pool[i]]}
+      const cards=pool.slice(0,3);let variant=Math.floor(drawRandom()*3);
+      let n;try{n=localStorage.getItem('hanabiyori.nichishu_el')}catch(e){}
+      const counts={};cards.forEach(c=>counts[c.el]=(counts[c.el]||0)+1);
+      const leaders=Object.keys(counts).filter(el=>counts[el]===Math.max(...Object.values(counts)));
+      if(leaders.length===1){
+        const e=leaders[0],cycle=['木','火','土','金','水'];
+        const controls={'木':'土','土':'水','水':'火','火':'金','金':'木'};
+        if(cycle[(cycle.indexOf(e)+1)%5]===n)variant=(variant+1)%3;
+        else if(controls[e]===n)variant=(variant+2)%3;
+      }
+      return{ids:cards.map(c=>c.id),variant,created:Date.now()};
+    }
+    function weather(cards){const high=cards.filter(c=>c.rank==='光'||c.rank==='種').length;const low=cards.filter(c=>c.rank==='カス').length;const months=cards.map(c=>c.month);if(high>=2)return'追い風';if(cards.some(c=>c.month===11)||cards.filter(c=>c.el==='水').length>=2)return'雨宿り';if(Math.max(...months)-Math.min(...months)>=8)return'切替日和';if(low===3)return'仕込み日和';return'凪の日'}
+
+    function cardFront(c){
+      const src=CARD_ART[c.id];
+      return src?`<img src="${src}" alt="${c.name}, ${c.mj}, ${{光:"Bright",種:"Animal",短冊:"Ribbon",カス:"Plain"}[c.rank]}" decoding="async">`:cardSvg(c);
+    }
+    function cardSvg(c){
+      const motif={1:'M28 79 Q46 28 64 79',2:'M20 84 Q42 45 67 25',3:'M24 72 Q47 28 69 72',4:'M18 24 Q46 44 74 24',5:'M28 82 L30 30 M45 82 L46 24 M62 82 L60 31',6:'M23 52 Q46 22 69 52 Q46 75 23 52',7:'M25 82 Q37 55 29 30 M51 82 Q64 55 56 30',8:'M10 72 Q34 58 53 66 Q68 75 82 59',9:'M46 22 C67 24 69 58 46 71 C23 58 25 24 46 22',10:'M15 82 Q31 52 46 35 Q63 52 77 82',11:'M46 15 Q64 42 46 70 Q28 42 46 15',12:'M21 78 L46 21 L71 78'}[c.month];
+      const center=c.rank==='光'?`<circle cx="46" cy="42" r="18" fill="${c.ac}" opacity=".13"/><text x="46" y="47" text-anchor="middle" font-size="16" fill="${c.ac}" opacity=".8">✦</text>`:c.rank==='種'?`<ellipse cx="46" cy="44" rx="19" ry="12" fill="${c.ac}" opacity=".11"/>`:c.rank==='短冊'?`<rect x="36" y="18" width="20" height="47" rx="3" fill="${c.ac}" opacity=".13"/>`:'';
+      return `<svg viewBox="0 0 92 124" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${c.name}, ${{光:"Bright",種:"Animal",短冊:"Ribbon",カス:"Plain"}[c.rank]}"><rect width="92" height="124" fill="${c.cl}" rx="5"/><rect x="3" y="3" width="86" height="118" rx="3" fill="none" stroke="${c.ac}" stroke-width="${c.rank==='光'?1.4:.7}" opacity=".62"/>${center}<path d="${motif}" stroke="${c.ac}" stroke-width="1.45" fill="none" opacity=".42"/><rect x="3" y="85" width="86" height="36" fill="${c.ac}" opacity=".11"/><line x1="3" y1="85" x2="89" y2="85" stroke="${c.ac}" opacity=".35"/><text x="46" y="100" text-anchor="middle" font-size="6.4" fill="${c.ac}" font-family="serif" font-weight="bold">${c.name}</text><text x="46" y="115" text-anchor="middle" font-size="5.1" fill="${c.ac}" opacity=".7" font-family="serif">${c.mj} ${{光:"Bright",種:"Animal",短冊:"Ribbon",カス:"Plain"}[c.rank]}</text></svg>`
+    }
+    window.__hbDiag={notes:0,pashi:0,pashiPlayed:0,drawEvents:[],errors:[],startedAt:null,preload:{started:false,done:0,failed:0}};
+    function preloadCardArt(){
+      const diag=window.__hbDiag.preload;if(diag.started)return;diag.started=true;
+      Object.values(CARD_ART).filter(Boolean).forEach(src=>{
+        try{const image=new Image();image.onload=()=>diag.done++;image.onerror=()=>diag.failed++;image.src=src}catch(e){diag.failed++}
+      });
+    }
+    function audioError(where,e){window.__hbDiag.errors.push({where,name:e?.name||'Error',message:String(e?.message||e)})}
+    function audioCtx(){
+      try{
+        const A=window.AudioContext||window.webkitAudioContext;
+        return pashi.ctx||(A?(pashi.ctx=new A()):null);
+      }catch(e){audioError('audioCtx',e);return null}
+    }
+    function unlockAudio(){
+      preloadCardArt();
+      const ctx=audioCtx();
+      if(!ctx)return null;
+      if(ctx.state!=='closed')loadPashi(ctx);
+      try{
+        if(ctx.state!=='running'&&ctx.state!=='closed')ctx.resume().catch(e=>audioError('unlockAudio.resume',e));
+      }catch(e){audioError('unlockAudio.resume',e)}
+      try{
+        const source=ctx.createBufferSource();
+        source.buffer=ctx.createBuffer(1,1,ctx.sampleRate);
+        source.connect(ctx.destination);source.start();
+      }catch(e){audioError('unlockAudio.buffer',e)}
+      return ctx;
+    }
+    document.addEventListener('pointerdown',()=>{if(!pashi.ctx||pashi.ctx.state!=='running')unlockAudio()},true);
+    let sharedAnalyser=null;
+    function analyserFor(ctx){
+      if(!sharedAnalyser || sharedAnalyser.context!==ctx){
+        sharedAnalyser=ctx.createAnalyser();sharedAnalyser.connect(ctx.destination);
+        window.__hbDiag.analyser=sharedAnalyser;
+      }
+      return sharedAnalyser;
+    }
+    let pashiBuffer=null,pashiLoad=null;
+    function loadPashi(ctx){
+      if(pashiBuffer)return Promise.resolve(pashiBuffer);
+      if(!pashiLoad)pashiLoad=fetch('pashi.m4a').then(r=>{if(!r.ok)throw new Error('pashi.m4a: HTTP '+r.status);return r.arrayBuffer()}).then(bytes=>ctx.decodeAudioData(bytes)).then(buffer=>pashiBuffer=buffer).catch(e=>{audioError('loadPashi',e);return null}).finally(()=>{pashiLoad=null});
+      return pashiLoad;
+    }
+    function pashi(when){
+      window.__hbDiag.pashi++;
+      if(!state.sound)return;
+      try{
+        const ctx=audioCtx();if(!ctx)return;
+        const play=buffer=>{
+          if(!buffer)return;
+          try{
+            const source=ctx.createBufferSource();source.buffer=buffer;
+            source.connect(analyserFor(ctx));source.onended=()=>source.disconnect();
+            source.start(Math.max(when ?? ctx.currentTime,ctx.currentTime));
+            window.__hbDiag.pashiPlayed++;
+          }catch(e){audioError('pashi.play',e)}
+        };
+        if(pashiBuffer)play(pashiBuffer);else loadPashi(ctx).then(play);
+      }catch(e){audioError('pashi',e)}
+    }
+    // BGM shares pashi.ctx; only explicit user gestures call startBgm().
+    let bgm=null,bgmBuffer=null,bgmLoad=null,bgmRequest=0;
+    function loadBgm(ctx){
+      if(bgmBuffer)return Promise.resolve(bgmBuffer);
+      if(!bgmLoad)bgmLoad=fetch('bgm.m4a').then(r=>{if(!r.ok)throw new Error('bgm.m4a: HTTP '+r.status);return r.arrayBuffer()}).then(bytes=>ctx.decodeAudioData(bytes)).then(buffer=>bgmBuffer=buffer).catch(e=>{audioError('loadBgm',e);return null}).finally(()=>{bgmLoad=null});
+      return bgmLoad;
+    }
+    function stopBgm(){
+      bgmRequest++;
+      const session=bgm;bgm=null;
+      if(!session)return;
+      try{session.source.stop()}catch(e){audioError('stopBgm.stop',e)}
+      try{session.source.disconnect();session.gain.disconnect()}catch(e){audioError('stopBgm.disconnect',e)}
+    }
+    function playBgmBuffer(ctx,buffer,offset){
+      const source=ctx.createBufferSource(),gain=ctx.createGain();
+      source.buffer=buffer;source.loop=true;
+      const t=ctx.currentTime;gain.gain.setValueAtTime(0,t);gain.gain.linearRampToValueAtTime(1.0,t+2.5);
+      source.connect(gain);gain.connect(analyserFor(ctx));
+      source.start(0,offset);bgm={ctx,source,gain,buffer};
+    }
+    function startBgm(){
+      preloadCardArt();
+      if(!state.sound||bgm)return;
+      try{
+        const ctx=unlockAudio();if(!ctx||ctx.state==='closed')return;
+        loadPashi(ctx);
+        const request=++bgmRequest;
+        loadBgm(ctx).then(buffer=>{
+          if(!buffer||request!==bgmRequest||!state.sound||bgm)return;
+          try{playBgmBuffer(ctx,buffer,0);window.__hbDiag.startedAt=Date.now()}
+          catch(e){audioError('startBgm',e);stopBgm()}
+        });
+      }catch(e){audioError('startBgm',e);stopBgm()}
+    }
+    window.__hbDiag.seekBgm=offsetSec=>{
+      if(!bgm)return false;
+      try{
+        const {ctx,buffer}=bgm;
+        if(!Number.isFinite(offsetSec)||offsetSec<0)return false;
+        stopBgm();playBgmBuffer(ctx,buffer,offsetSec%buffer.duration);return true;
+      }catch(e){audioError('seekBgm',e);stopBgm();return false}
+    };
+    function vibrate(){try{if(navigator.vibrate)navigator.vibrate(18)}catch(e){}}
+    function showToast(t){const e=$('#toast');e.textContent=t;e.classList.add('show');clearTimeout(showToast.t);showToast.t=setTimeout(()=>e.classList.remove('show'),1800)}
+    const ONI_NOTES=['Oni card — a surprise may change the atmosphere today.', 'Oni card — an unexpected trigger may transform what seemed stuck.', 'Oni card — consider an unplanned step; it may set a new current in motion.'];
+    const MONTH_ACCENTS=['#b0d8a0','#f4a8b8','#f8c8d8','#c8b8f0','#a0d898','#f8b0d0','#e8c078','#c8d0f0','#f0e898','#f0a868','#98e0b0','#c8b8e8'];
+    function formatDate(){const d=new Date(state.today+'T12:00:00');$('#todayLabel').setAttribute('style','--month-accent:'+MONTH_ACCENTS[d.getMonth()]);const date=new Intl.DateTimeFormat('en-US',{month:'long',day:'numeric',weekday:'long'}).format(d);$('#todayLabel').textContent=date}
+    function prepare(){
+      const stored=data();state.sound=stored.sound!==false;updateSound();
+      state.draw=stored.days?.[state.today]||null;
+      if(state.draw)state.draw.ids.map(id=>CARDS[id]).forEach((c,i)=>$('#card'+i+' .front').innerHTML=cardFront(c));
+      const yesterday=stored.days?.[previousKey()];if(yesterday&&!yesterday.reflection){const cards=yesterday.ids.map(id=>CARDS[id]);$('#reflectionText').textContent=`Yesterday you were invited to ${makeAction(cards,yesterday.variant).title}. How did it go?`;$('#reflection').classList.add('show')}
+      if(stored.days?.[state.today])render(false);
+    }
+    function makeAction(cards,variant){const key=cards[2].el,choice=ACTIONS[key][variant%ACTIONS[key].length];return{title:choice,text:`${cards[2].name} suggests ${cards[2].desc.toLowerCase()}. Instead of changing everything, begin by choosing to ${choice}.`}}
+    function render(animate=true){
+      if(state.revealing)return;state.revealing=true;const cards=state.draw.ids.map(id=>CARDS[id]);
+      if(animate)try{
+        const glow=document.createElement('div');glow.className='reveal-glow';glow.setAttribute('aria-hidden','true');
+        glow.addEventListener('animationend',()=>glow.remove(),{once:true});$('#cards').appendChild(glow);
+      }catch(e){}
+      if(animate && state.sound){const ctx=audioCtx();if(ctx)for(let i=0;i<3;i++)pashi(ctx.currentTime+0.06+i*0.28)}
+      cards.forEach((c,i)=>{const reveal=()=>{$('#card'+i).classList.add('revealed');vibrate()};animate?setTimeout(reveal,60+i*280):reveal()});
+      const delay=animate?1050:30;setTimeout(()=>{
+        const w=weather(cards);$('#weatherTitle').textContent=WEATHER[w].title;$('#weatherMessage').textContent=WEATHER[w].msg;
+        $('#readings').innerHTML=cards.map((c,i)=>`<article class="reading"><div class="reading-head"><span class="reading-index">${['I','II','III'][i]}</span><span class="reading-role">${ROLES[i].name}</span><span class="reading-card">${c.name}</span></div><p>${ROLES[i].lead}${c.desc.toLowerCase()}${ROLES[i].tails[state.draw.variant%ROLES[i].tails.length]}</p>${c.id===43?`<p class="oni-note">${ONI_NOTES[i]}</p>`:''}</article>`).join('');
+        const a=makeAction(cards,state.draw.variant);$('#actionTitle').textContent=a.title;$('#actionText').textContent=a.text;$('#result').classList.add('show');$('#drawBtn').textContent="Today's reading is complete";$('#drawBtn').disabled=true;state.revealing=false;
+        try{const stored=data();stored.sound=state.sound;stored.days=stored.days||{};stored.days[state.today]=state.draw;Object.keys(stored.days).sort().slice(0,-14).forEach(k=>delete stored.days[k]);save(stored)}catch(e){audioError('render.save',e)}
+        if(animate)$('#result').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'});
+      },delay)
+    }
+    function updateSound(){const on=state.sound;$('#soundBtn').setAttribute('aria-pressed',String(on));$('#soundIcon').textContent=on?'♪':'×';$('#soundText').textContent=on?'Sound on':'Sound off'}
+    $('#drawBtn').addEventListener('click',()=>{
+      const event=name=>window.__hbDiag.drawEvents.push({event:name,time:Date.now()});
+      event('handler');
+      try{if(state.sound)unlockAudio()}catch(e){audioError('draw.unlockAudio',e)}
+      if(!state.draw){
+        try{state.draw=randomDraw()}catch(e){
+          audioError('draw.randomDraw',e);
+          const pool=[...CARDS];
+          for(let i=pool.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[pool[i],pool[j]]=[pool[j],pool[i]]}
+          state.draw={ids:pool.slice(0,3).map(c=>c.id),variant:Math.floor(Math.random()*3),created:Date.now()};
+        }
+      }
+      try{
+        state.draw.ids.forEach((id,i)=>{try{$('#card'+i+' .front').innerHTML=cardFront(CARDS[id])}catch(e){audioError('draw.cardFront.'+i,e)}});
+      }catch(e){audioError('draw.cardFront',e)}
+      event('fronts');
+      try{render(true);event('render')}catch(e){audioError('draw.render',e)}
+      try{startBgm()}catch(e){audioError('draw.startBgm',e)}
+    });
+    $('#againBtn').addEventListener('click',()=>$('#drawStage').scrollIntoView({behavior:'smooth'}));
+    $('#soundBtn').addEventListener('click',()=>{state.sound=!state.sound;const stored=data();stored.sound=state.sound;save(stored);updateSound();if(state.sound)startBgm();else stopBgm();showToast(state.sound?'Sound on':'Sound off')});
+    $$('.reflection-actions button').forEach(b=>b.addEventListener('click',()=>{const stored=data(),d=stored.days?.[previousKey()];if(d){d.reflection=b.dataset.reflect;save(stored)}$('#reflection').classList.remove('show');showToast("Yesterday's reflection saved")}));
+    formatDate();prepare();
+    /* PHASE-AUDIOFIX2 ここから */
+    let lastDiagText='';
+    function updateDiagChip(){
+      const chip=document.getElementById('hbDiagChip');
+      if(!chip)return;
+      const a=pashi.ctx?pashi.ctx.state:'—';
+      const text=`Build ${BUILD_ID} | Audio: ${a} | Sound:${state.sound?'ON':'OFF'}`;
+      if(text!==lastDiagText){chip.textContent=text;lastDiagText=text}
+    }
+    setInterval(updateDiagChip,500);
+    let lastBuildCheck=-Infinity;
+    async function checkBuild(){
+      if(state.revealing)return;
+      const now=performance.now();
+      if(now-lastBuildCheck<10000)return;
+      lastBuildCheck=now;
+      try{
+        const response=await fetch('version.json',{cache:'no-store'});
+        if(!response.ok)return;
+        const version=await response.json();
+        if(!version || typeof version.build!=='string' || version.build===BUILD_ID || state.revealing)return;
+        const key='hb.buildReloadedFor';
+        if(sessionStorage.getItem(key)===version.build)return;
+        sessionStorage.setItem(key,version.build);
+        location.reload();
+      }catch{}
+    }
+    window.addEventListener('pageshow',checkBuild);
+    document.addEventListener('visibilitychange',()=>{
+      if(document.visibilityState==='visible')checkBuild();
+    });
+    /* PHASE-AUDIOFIX2 ここまで */
+    /* PHASE-AUDIOFIX2 再生ボタン ここから */
+    const playBgmBtn=document.getElementById('playBgmBtn');
+    let lastPlayBgmPlaying=null;
+    function syncPlayBgmButton(){
+      const playing = !!bgm;
+      if(playing!==lastPlayBgmPlaying){
+        playBgmBtn.textContent=playing?'Stop Kaiun Hz':'♪ Play Kaiun Hz';
+        playBgmBtn.setAttribute('aria-pressed',String(playing));
+        lastPlayBgmPlaying=playing;
+      }
+    }
+    syncPlayBgmButton();
+    playBgmBtn.addEventListener('click',()=>{
+      const playing = !!bgm;
+      if(playing){
+        stopBgm();
+        state.sound=false;
+      }else state.sound=true;
+      const stored=data();stored.sound=state.sound;save(stored);
+      updateSound();
+      if(!playing){unlockAudio();startBgm()}
+      showToast(playing?'Sound off':'Sound on');
+      syncPlayBgmButton();
+    });
+    $('#soundBtn').addEventListener('click',syncPlayBgmButton);
+    setInterval(syncPlayBgmButton,500);
+    /* PHASE-AUDIOFIX2 再生ボタン ここまで */
+  })();
+  </script>
+
+<!-- PHASE-AUDIOFIX2 診断チップ ここから -->
+<style>
+  #hbDiagChip{position:fixed;right:8px;bottom:8px;z-index:9999;pointer-events:none;font-size:11px;line-height:1.5;padding:4px 8px;border-radius:8px;background:rgba(20,16,28,.62);color:#f5efe2;letter-spacing:.02em}
+</style>
+<div id="hbDiagChip">Build 20261120-01 | Audio: — | Sound: ON</div>
+<!-- PHASE-AUDIOFIX2 診断チップ ここまで -->
+</body>
+</html>
